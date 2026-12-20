@@ -1,58 +1,61 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Siger Rooter Lampung
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website resmi dan panel CMS operasional **Siger Rooter**: jasa pelancaran pipa dan saluran air mampet mekanis memakai mesin rooter spiral baja RIDGID tanpa bongkar keramik dan tanpa bahan kimia keras untuk seluruh 15 kabupaten/kota & 229 kecamatan Provinsi Lampung (24/7).
 
-## About Laravel
+## Stack & Prasyarat
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP `8.3+` (diuji di PHP `8.5`) dengan ekstensi `gd`, `fileinfo`, `pdo_mysql` / `pdo_sqlite`
+- Composer `2.x`
+- Node.js `20+` & npm
+- Laravel `13`, Tailwind CSS `v4`, Vite
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalasi Cepat
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+npm install
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Mode Seeding
 
-## Contributing
+1. **Lokal & Staging (`APP_ENV=local` / `staging`):**
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+   `DatabaseSeeder` otomatis memanggil `ClientDemoExampleSeeder`: mengisi akun operator awal (`admin@sigerrooter.local` / `password`), 15 Kabupaten/Kota & 229 Kecamatan Provinsi Lampung, 6 layanan, 3 peralatan RIDGID, 9 artikel pilar, serta aset ilustrasi contoh dari `database/seeders/demo-assets/` ke `storage/app/public/demo/`, 3 contoh dokumentasi, 3 contoh lead, dan 3 ulasan placeholder (`[Placeholder Demo]`).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+2. **Produksi (`APP_ENV=production`):**
+   ```bash
+   php artisan db:seed --force
+   ```
+   `DatabaseSeeder` otomatis melewati `ClientDemoExampleSeeder` sehingga produksi mulai bersih tanpa foto dummy, lead demo, maupun ulasan placeholder. Jika butuh demo manual kapan saja, jalankan `php artisan db:seed --class=ClientDemoExampleSeeder`.
 
-## Code of Conduct
+## Menjalankan Server Lokal
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Agar unggahan foto besar tidak terpotong batas default 2 MB milik PHP CLI:
 
-## Security Vulnerabilities
+```bash
+php -d upload_max_filesize=20M -d post_max_size=25M artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Panel Admin tersedia di `/login` -> `/admin` (termasuk `10 Pengaturan Situs` untuk mengganti Logo, Background Hero, Kontak WA, Alamat, Maps, dan Media Sosial).
 
-## License
+## Pengujian & Kualitas Kode
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+vendor/bin/pint --dirty --format agent
+php artisan test --compact
+```
+
+## Checklist Sebelum Go-Live Produksi
+
+- Ganti email & kata sandi operator default lewat `/admin/account`.
+- Atur `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-anda.id`.
+- Aktifkan indexing saat konten siap: `SIGER_INDEXING_ENABLED=true`.
+- Isi opsional `SIGER_INDEXNOW_KEY`, `SIGER_GA4_ID` / `SIGER_GTM_ID`, dan `SIGER_LEAD_NOTIFY_EMAIL` + kredensial SMTP.
+- Pastikan `public/storage` symlink aktif dan jalankan `npm run build`.

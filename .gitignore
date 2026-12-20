@@ -23,5 +23,12 @@
 /vendor
 _ide_helper.php
 Homestead.json
-Homestead.yaml
-Thumbs.db
+/Homestead.yaml
+/Thumbs.db
+/.agents
+/.impeccable
+/graphify-out
+/DESIGN.md
+/PLAN.md
+/PRODUCT.md
+/UI_AUDIT.md
